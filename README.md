@@ -18,4 +18,4 @@ Adresse: https://loewensteinjoern.github.io/AR-Herz/
 
 In den Repository-Einstellungen unter *Settings → Pages* als Quelle den Branch `main` und den Ordner `/ (root)` wählen.
 
-Entwickelt und erstellt von Jörn Löwenstein mit Hilfe von künstlicher Intelligenz (Claude) · Version 1.3
+Entwickelt und erstellt von Jörn Löwenstein mit Hilfe von künstlicher Intelligenz (Claude) · Version 1.4

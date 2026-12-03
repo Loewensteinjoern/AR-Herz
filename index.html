@@ -12,6 +12,7 @@
 <div id="szene" aria-label="3D-Ansicht des Herzens"></div>
 <header><h1>Das Herz<small>Ziehen zum Drehen · zwei Finger zum Zoomen · tippen zum Benennen</small></h1><div id="info" aria-live="polite"></div></header>
 <div id="ekg" aria-label="EKG synchron zum Herzschlag"><canvas id="ekg-c"></canvas><span id="welle"></span><span id="phase"></span></div>
+<div id="fluss" aria-live="polite" hidden><b id="fluss-t"></b><span id="fluss-w"></span></div>
 <div id="laden"><div>Herzmodell wird geladen …<div class="balken"><i id="fortschritt"></i></div><div class="klein" id="bytes">0 MB</div></div></div>
 <div id="hinweis" role="dialog" aria-labelledby="hw-t"><h2 id="hw-t">AR auf dem Handy</h2>
 <p>In der Vorschau hier ist die Kamera gesperrt. AR läuft erst auf der fertigen Webseite: QR-Code scannen, Kamera auf die Markerkarte richten, das Herz schwebt darüber. Alle Knöpfe dieser Seite funktionieren dort genauso.</p>
@@ -26,6 +27,7 @@
     <button id="b-glas" aria-pressed="false">Durchsichtig</button>
     <button id="b-ton" aria-pressed="false">Herztöne</button>
     <button id="b-ekg" aria-pressed="true">EKG</button>
+    <button id="b-zeitlupe" aria-pressed="false">Zeitlupe</button>
     <button id="b-ar">AR</button>
   </div>
   <div class="reihe" aria-label="Innenansicht">
@@ -37,7 +39,7 @@
   </div>
   <label class="regler">Frequenz<input id="r-puls" type="range" min="40" max="160" value="75"><output id="o-puls">75/min</output></label>
   <label class="regler">Schnitt<input id="r-schnitt" type="range" min="0" max="100" value="0"><output id="o-schnitt">aus</output></label>
-  <div class="klein">Herzschlag, EKG und Herztöne laufen synchron · Entwickelt und erstellt von Jörn Löwenstein mit Hilfe von künstlicher Intelligenz (Claude) · Version 1.3 · <a href="LIZENZEN.md" style="color:inherit">Lizenzen</a></div>
+  <div class="klein">Herzschlag, EKG und Herztöne laufen synchron · Entwickelt und erstellt von Jörn Löwenstein mit Hilfe von künstlicher Intelligenz (Claude) · Version 1.4 · <a href="LIZENZEN.md" style="color:inherit">Lizenzen</a></div>
   </div>
 </section>
 

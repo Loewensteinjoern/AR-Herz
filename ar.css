@@ -24,6 +24,8 @@ button:focus-visible,.knopf:focus-visible{outline:3px solid #8e94ff;outline-offs
 #info span{background:var(--panel);border-radius:10px;padding:6px 12px;font-weight:600;opacity:0;transition:opacity .25s}
 #info span.an{opacity:1}
 #ekg{position:fixed;top:calc(52px + env(safe-area-inset-top));left:12px;right:12px;height:58px;background:var(--panel);border-radius:12px;overflow:hidden;pointer-events:none!important;display:none}
+#fluss{position:fixed;top:calc(116px + env(safe-area-inset-top));left:12px;right:12px;background:var(--panel);border-radius:12px;padding:8px 12px;pointer-events:none!important;font-size:13px;line-height:1.35}
+#fluss b{display:block;font-size:15px;color:#ff8a80}
 #ekg canvas{position:absolute;inset:0;width:100%;height:100%}
 #phase{position:absolute;left:10px;bottom:4px;font-size:12px;font-weight:600}
 #pult{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-radius:16px 16px 0 0;padding:0 12px calc(8px + env(safe-area-inset-bottom))}
