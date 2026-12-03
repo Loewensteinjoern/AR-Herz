@@ -12,9 +12,9 @@ let gltf, herz, wrap, mixer, schlag, auf, dauer = 0.77, blut, ekg, toene, meshes
 let puls = 75, groesse = 100, letztePhase = 0;
 const ebene = new THREE.Plane(new THREE.Vector3(0, 0, -1), 1000), lokalEbene = new THREE.Plane(new THREE.Vector3(0, 0, -1), 1000);
 // Marker
-let mindar, anker, halter, festhalten = false;
+let mindar, anker, halter, festhalten = false, aufrecht = false, drehung = 0;
 // Raum
-let sitzung, hitQuelle, refRaum, ring, platziert = false; const raumBasis = new THREE.Vector3();
+let sitzung, hitQuelle, refRaum, ring, platziert = false, raumWinkel = 0; const raumBasis = new THREE.Vector3();
 
 const modellPromise = ladeModell(p => $('lade').textContent = 'Modell: ' + p).then(g => (gltf = g));
 
@@ -94,7 +94,7 @@ $('b-raum').addEventListener('click', async () => {
 function platziere() {
   const cam = renderer.xr.getCamera(), cp = new THREE.Vector3().setFromMatrixPosition(cam.matrixWorld);
   raumBasis.setFromMatrixPosition(ring.matrix);
-  wrap.rotation.set(0, Math.atan2(cp.x - raumBasis.x, cp.z - raumBasis.z), 0);   // Vorderseite zum Betrachter
+  raumWinkel = Math.atan2(cp.x - raumBasis.x, cp.z - raumBasis.z);   // Vorderseite zum Betrachter
   wrap.visible = true; platziert = true; ring.visible = false; setzeGroesse(groesse);
   $('suche').classList.remove('an'); zeigeInfo('Geh ruhig näher heran – auch ins Herz hinein');
 }
@@ -108,16 +108,17 @@ $('b-marker').addEventListener('click', async () => {
   try {
     await modellPromise; herzEinrichten();
     const { MindARThree } = await import('mindar-image-three');
-    mindar = new MindARThree({ container: $('ar'), imageTargetSrc: './marker.mind', uiScanning: 'no', uiLoading: 'no', uiError: 'no', filterMinCF: 0.0001, filterBeta: 0.004 });
+    // missTolerance: kurze Aussetzer der Erkennung überbrücken, statt das Herz sofort auszublenden
+    mindar = new MindARThree({ container: $('ar'), imageTargetSrc: './marker.mind', uiScanning: 'no', uiLoading: 'no', uiError: 'no', filterMinCF: 0.0001, filterBeta: 0.004, warmupTolerance: 3, missTolerance: 15 });
     ({ renderer, scene: szene, camera: kamera } = mindar);
     renderer.localClippingEnabled = true; lichter(szene, renderer);
     anker = mindar.addAnchor(0);
     halter = new THREE.Group(); halter.matrixAutoUpdate = false; halter.visible = false; szene.add(halter);
-    wrap.rotation.set(Math.PI / 2, 0, 0);      // steht senkrecht auf dem Blatt, Vorderseite zum Betrachter
     anker.group.add(wrap);
     anker.onTargetFound = () => { $('suche').classList.remove('an'); if (halter.visible) { anker.group.add(wrap); halter.visible = false; } };
     anker.onTargetLost = () => {
-      if (festhalten) { halter.matrix.copy(anker.group.matrix); halter.add(wrap); halter.visible = true; }
+      // Festhalten: letzte Lage übernehmen. matrixWorldNeedsUpdate ist nötig, sonst landet das Herz in der Kamera.
+      if (festhalten) { halter.matrix.copy(anker.group.matrix); halter.matrixWorldNeedsUpdate = true; halter.add(wrap); halter.visible = true; }
       else $('suche').classList.add('an');
     };
     await mindar.start();
@@ -131,8 +132,14 @@ $('b-marker').addEventListener('click', async () => {
 function setzeGroesse(v) {
   groesse = v; $('o-groesse').textContent = v + ' %';
   if (!wrap) return;
-  if (modus === 'marker') { const s = (1 / 170) * v / 100; wrap.scale.setScalar(s); wrap.position.set(0, -0.05, 105 * s + 0.12); }
-  if (modus === 'raum') { const s = 0.0012 * v / 100; wrap.scale.setScalar(s); wrap.position.set(raumBasis.x, raumBasis.y + 105 * s + 0.02, raumBasis.z); }
+  if (modus === 'marker') {
+    const s = (1 / 170) * v / 100; wrap.scale.setScalar(s);
+    // liegend: Vorderseite zeigt aus dem Blatt heraus (von oben = Ansicht von vorne, auch für ein Blatt an der Tafel)
+    // aufrecht: Herz steht senkrecht auf dem Blatt
+    if (aufrecht) { wrap.rotation.set(Math.PI / 2, drehung, 0); wrap.position.set(0, -0.05, 105 * s + 0.12); }
+    else { wrap.rotation.set(0, drehung, 0); wrap.position.set(0, 4 * s, 50 * s + 0.06); }
+  }
+  if (modus === 'raum') { const s = 0.0012 * v / 100; wrap.scale.setScalar(s); wrap.rotation.set(0, raumWinkel + drehung, 0); wrap.position.set(raumBasis.x, raumBasis.y + 105 * s + 0.02, raumBasis.z); }
 }
 function setzePuls(v) { puls = v; $('o-puls').textContent = v + '/min'; if (schlag) schlag.timeScale = (v / 60) * dauer; }
 const schalte = (id, fn) => $(id).addEventListener('click', e => { const an = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', an); fn(an); });
@@ -146,6 +153,8 @@ schalte('b-fest', an => { festhalten = an; zeigeInfo(an ? 'Herz bleibt stehen, a
 $('b-ende').addEventListener('click', () => { if (modus === 'raum' && sitzung) sitzung.end(); else location.reload(); });
 $('r-puls').addEventListener('input', e => setzePuls(+e.target.value));
 $('r-groesse').addEventListener('input', e => setzeGroesse(+e.target.value));
+$('r-drehen').addEventListener('input', e => { const v = +e.target.value; drehung = v * Math.PI / 180; $('o-drehen').textContent = v + '°'; setzeGroesse(groesse); });
+schalte('b-aufrecht', an => { aufrecht = an; setzeGroesse(groesse); zeigeInfo(an ? 'Herz steht auf dem Blatt' : 'Herz liegt auf dem Blatt, Vorderseite nach oben'); });
 $('r-schnitt').addEventListener('input', e => { const v = +e.target.value; lokalEbene.constant = v === 0 ? 1000 : 60 - v; $('o-schnitt').textContent = v === 0 ? 'aus' : v + ' %'; });
 $('griff').addEventListener('click', () => { const offen = !$('pult').classList.toggle('zu'); $('griff').setAttribute('aria-expanded', offen); $('griff-t').textContent = offen ? 'Steuerung ausblenden' : 'Steuerung einblenden'; });
 
