@@ -15,7 +15,7 @@
     <p id="start-text">Wähle, wie das Herz erscheinen soll. Die Kamera wird nur im Handy ausgewertet, es wird nichts gespeichert oder gesendet.</p>
     <div class="wahl">
       <button class="gross" id="b-raum" hidden>Im Raum aufstellen<small>Tisch oder Boden antippen – du kannst um das Herz herum und hineingehen</small></button>
-      <button class="gross zwei" id="b-marker">Mit Arbeitsblatt<small>Blatt flach hinlegen, Handy auf das große Herzbild richten</small></button>
+      <button class="gross zwei" id="b-marker">Mit Arbeitsblatt<small>Blatt hinlegen oder an die Tafel hängen, Handy auf das große Herzbild richten</small></button>
       <a class="knopf" href="./">Ohne Kamera: 3D-Ansicht</a>
     </div>
     <p class="klein" id="hinweis-raum" hidden style="margin-top:14px">„Im Raum aufstellen“ gibt es auf Android mit Chrome. Auf dem iPhone nutze „Mit Arbeitsblatt“.</p>
@@ -39,13 +39,15 @@
         <button id="b-ton" aria-pressed="false">Herztöne</button>
         <button id="b-ekg" aria-pressed="false">EKG</button>
         <button id="b-fest" aria-pressed="false" data-modus="marker">Festhalten</button>
+        <button id="b-aufrecht" aria-pressed="false" data-modus="marker">Aufrecht stellen</button>
         <button id="b-neu" data-modus="raum">Neu aufstellen</button>
         <button id="b-ende">AR beenden</button>
       </div>
       <label class="regler">Frequenz<input id="r-puls" type="range" min="40" max="160" value="75"><output id="o-puls">75/min</output></label>
+      <label class="regler">Drehen<input id="r-drehen" type="range" min="-180" max="180" value="0"><output id="o-drehen">0°</output></label>
       <label class="regler">Größe<input id="r-groesse" type="range" min="50" max="400" value="100"><output id="o-groesse">100 %</output></label>
       <label class="regler">Schnitt<input id="r-schnitt" type="range" min="0" max="100" value="0"><output id="o-schnitt">aus</output></label>
-      <div class="klein">Entwickelt und erstellt von Jörn Löwenstein mit Hilfe von künstlicher Intelligenz (Claude) · Version 1.2 · <a href="LIZENZEN.md">Lizenzen</a></div>
+      <div class="klein">Entwickelt und erstellt von Jörn Löwenstein mit Hilfe von künstlicher Intelligenz (Claude) · Version 1.3 · <a href="LIZENZEN.md">Lizenzen</a></div>
     </div>
   </section>
 </div>
