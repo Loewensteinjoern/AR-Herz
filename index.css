@@ -1,0 +1,45 @@
+/* VOICE: ruhig, klinisch, wie ein Präparat unter guter Beleuchtung
+   IDEA: Anatomie-Präparat auf dunklem Tisch, Bedienleiste wie ein Laborpult
+   PICTURE: das schlagende Herz füllt den ganzen Bildschirm
+   COLOUR and TYPE: warmes Schwarz, Herzrot als Akzent, Venenblau; Source Sans 3
+   LAYOUT: Vollbild-Ansicht, Pult unten, Infozeile oben */
+:root{color-scheme:light dark;--bg:light-dark(#efe9e4,#141011);--panel:light-dark(rgba(255,255,255,.88),rgba(28,22,23,.86));--ink:light-dark(#1d1416,#f2ebe7);--mute:light-dark(#6d5d5f,#a99c9c);--rot:#c4302b;--blau:#5a5fb0;--line:light-dark(#d8ccc6,#3a2f30);--gruen:light-dark(#0b7a3b,#3ddc84)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",Roboto,"Helvetica Neue",Arial,system-ui,sans-serif;overflow:hidden}
+#szene{position:fixed;inset:0;touch-action:none}
+#szene canvas{display:block;width:100%;height:100%}
+header{position:fixed;top:0;left:0;right:0;padding:12px 16px;display:flex;gap:12px;align-items:flex-start;justify-content:space-between;pointer-events:none}
+h1{margin:0;font-size:22px;line-height:1.1;font-weight:700}
+h1 small{display:block;font-size:13px;font-weight:400;color:var(--mute);margin-top:2px}
+#info{pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:15px;font-weight:600;max-width:55%;text-align:right;opacity:0;transition:opacity .25s}
+#info.an{opacity:1}
+#ekg{position:fixed;top:64px;left:12px;right:12px;height:78px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;pointer-events:none}
+#ekg canvas{position:absolute;inset:0;width:100%;height:100%}
+#phase{position:absolute;left:10px;bottom:5px;font-size:13px;font-weight:600}
+#welle{position:absolute;right:10px;top:5px;font-size:13px;font-weight:700;color:var(--gruen)}
+#pult{position:fixed;left:0;right:0;bottom:0;background:var(--panel);backdrop-filter:blur(10px);border-top:1px solid var(--line);border-radius:16px 16px 0 0;padding:0 12px calc(8px + env(safe-area-inset-bottom))}
+#griff{width:100%;min-height:44px;border:0;border-radius:0;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--mute);font-size:14px}
+#griff::before{content:"";position:absolute;top:6px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--line)}
+#griff svg{width:18px;height:18px;transition:transform .25s}
+#pult.zu #griff svg{transform:rotate(180deg)}
+#pult-inhalt{display:grid;gap:8px;padding-bottom:2px}
+#pult.zu #pult-inhalt{display:none}
+#pult.zu{padding-bottom:calc(2px + env(safe-area-inset-bottom))}
+@media(prefers-reduced-motion:reduce){#griff svg{transition:none}}
+.reihe{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--rot);border-color:var(--rot);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blau);outline-offset:2px}
+.regler{display:grid;grid-template-columns:auto minmax(0,1fr) 3.2em;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
+.regler output{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--rot);height:44px}
+.klein{font-size:13px;color:var(--mute)}
+#laden{position:fixed;inset:0;display:grid;place-items:center;text-align:center;font-size:17px}
+#laden .balken{width:220px;height:6px;border-radius:3px;background:var(--line);margin:10px auto 0;overflow:hidden}
+#laden .balken i{display:block;height:100%;width:0;background:var(--rot)}
+#hinweis{position:fixed;inset:auto 16px 50% 16px;transform:translateY(50%);max-width:460px;margin:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:none}
+#hinweis.an{display:block}
+#hinweis h2{margin:0 0 6px;font-size:19px}
+details summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
+@media(max-width:600px){h1{font-size:19px}h1 small{display:none}#ekg{top:46px;height:62px}button{font-size:14px;padding:0 11px}}

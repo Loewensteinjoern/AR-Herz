@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-o/AKfrxGJIGobUe8Ymm0zfaymT48g//II/oKPEXUl7Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Herz in 3D</title>
+<link rel="stylesheet" href="index.css">
+</head>
+<body>
+<div id="szene" aria-label="3D-Ansicht des Herzens"></div>
+<header><h1>Das Herz<small>Ziehen zum Drehen · zwei Finger zum Zoomen · tippen zum Benennen</small></h1><div id="info" aria-live="polite"></div></header>
+<div id="ekg" aria-label="EKG synchron zum Herzschlag"><canvas id="ekg-c"></canvas><span id="welle"></span><span id="phase"></span></div>
+<div id="laden"><div>Herzmodell wird geladen …<div class="balken"><i id="fortschritt"></i></div><div class="klein" id="bytes">0 MB</div></div></div>
+<div id="hinweis" role="dialog" aria-labelledby="hw-t"><h2 id="hw-t">AR auf dem Handy</h2>
+<p>In der Vorschau hier ist die Kamera gesperrt. AR läuft erst auf der fertigen Webseite: QR-Code scannen, Kamera auf die Markerkarte richten, das Herz schwebt darüber. Alle Knöpfe dieser Seite funktionieren dort genauso.</p>
+<button id="hw-zu">Verstanden</button></div>
+<section id="pult" aria-label="Steuerung">
+  <button id="griff" aria-expanded="true" aria-controls="pult-inhalt"><span id="griff-text">Steuerung ausblenden</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+  <div id="pult-inhalt">
+  <div class="reihe">
+    <button id="b-schlag" aria-pressed="true">Herzschlag</button>
+    <button id="b-blut" aria-pressed="false">Blutfluss</button>
+    <button id="b-auf" aria-pressed="false">Aufklappen</button>
+    <button id="b-glas" aria-pressed="false">Durchsichtig</button>
+    <button id="b-ton" aria-pressed="false">Herztöne</button>
+    <button id="b-ekg" aria-pressed="true">EKG</button>
+    <button id="b-ar">AR</button>
+  </div>
+  <div class="reihe" aria-label="Innenansicht">
+    <button data-ziel="aussen">Außen</button>
+    <button data-ziel="ra">Rechter Vorhof</button>
+    <button data-ziel="rv">Rechte Kammer</button>
+    <button data-ziel="lv">Linke Kammer</button>
+    <button data-ziel="aorta">Aortenklappe</button>
+  </div>
+  <label class="regler">Frequenz<input id="r-puls" type="range" min="40" max="160" value="75"><output id="o-puls">75/min</output></label>
+  <label class="regler">Schnitt<input id="r-schnitt" type="range" min="0" max="100" value="0"><output id="o-schnitt">aus</output></label>
+  <div class="klein">Herzschlag, EKG und Herztöne laufen synchron · Entwickelt und erstellt von Jörn Löwenstein mit Hilfe von künstlicher Intelligenz (Claude) · Version 1.2 · <a href="LIZENZEN.md" style="color:inherit">Lizenzen</a></div>
+  </div>
+</section>
+
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/","mindar-image-three":"./vendor/mindar/mindar-image-three.prod.js"}}</script>
+<script type="module" src="index.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-o/AKfrxGJIGobUe8Ymm0zfaymT48g//II/oKPEXUl7Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Herz in AR</title>
+<link rel="stylesheet" href="ar.css">
+</head>
+<body>
+<div id="start">
+  <div>
+    <h1>Das Herz in AR</h1>
+    <p id="start-text">Wähle, wie das Herz erscheinen soll. Die Kamera wird nur im Handy ausgewertet, es wird nichts gespeichert oder gesendet.</p>
+    <div class="wahl">
+      <button class="gross" id="b-raum" hidden>Im Raum aufstellen<small>Tisch oder Boden antippen – du kannst um das Herz herum und hineingehen</small></button>
+      <button class="gross zwei" id="b-marker">Mit Arbeitsblatt<small>Blatt flach hinlegen, Handy auf das große Herzbild richten</small></button>
+      <a class="knopf" href="./">Ohne Kamera: 3D-Ansicht</a>
+    </div>
+    <p class="klein" id="hinweis-raum" hidden style="margin-top:14px">„Im Raum aufstellen“ gibt es auf Android mit Chrome. Auf dem iPhone nutze „Mit Arbeitsblatt“.</p>
+    <p class="klein" id="lade" style="margin-top:14px">Modell: wird geladen …</p>
+  </div>
+</div>
+<div id="ar"></div>
+<div id="raum"></div>
+<div id="overlay">
+  <div id="suche"><div id="suche-t">Herzbild auf dem Arbeitsblatt anvisieren</div></div>
+  <div id="info"><span id="info-t"></span></div>
+  <div id="ekg"><canvas id="ekg-c"></canvas><span id="phase"></span></div>
+  <section id="pult" class="zu" aria-label="Steuerung" hidden>
+    <button id="griff" aria-expanded="false"><span id="griff-t">Steuerung einblenden</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div id="inhalt">
+      <div class="reihe">
+        <button id="b-schlag" aria-pressed="true">Herzschlag</button>
+        <button id="b-blut" aria-pressed="false">Blutfluss</button>
+        <button id="b-auf" aria-pressed="false">Aufklappen</button>
+        <button id="b-glas" aria-pressed="false">Durchsichtig</button>
+        <button id="b-ton" aria-pressed="false">Herztöne</button>
+        <button id="b-ekg" aria-pressed="false">EKG</button>
+        <button id="b-fest" aria-pressed="false" data-modus="marker">Festhalten</button>
+        <button id="b-neu" data-modus="raum">Neu aufstellen</button>
+        <button id="b-ende">AR beenden</button>
+      </div>
+      <label class="regler">Frequenz<input id="r-puls" type="range" min="40" max="160" value="75"><output id="o-puls">75/min</output></label>
+      <label class="regler">Größe<input id="r-groesse" type="range" min="50" max="400" value="100"><output id="o-groesse">100 %</output></label>
+      <label class="regler">Schnitt<input id="r-schnitt" type="range" min="0" max="100" value="0"><output id="o-schnitt">aus</output></label>
+      <div class="klein">Entwickelt und erstellt von Jörn Löwenstein mit Hilfe von künstlicher Intelligenz (Claude) · Version 1.2 · <a href="LIZENZEN.md">Lizenzen</a></div>
+    </div>
+  </section>
+</div>
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/","mindar-image-three":"./vendor/mindar/mindar-image-three.prod.js"}}</script>
+<script type="module" src="ar.js"></script>
+</body>
+</html>
