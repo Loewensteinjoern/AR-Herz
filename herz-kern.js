@@ -123,6 +123,17 @@ export function erzeugeBlutfluss(T, ebenen, proBahn = 90) {
   return { gruppe, schritt };
 }
 
+// ---------- Zeitlupe: wohin fließt das Blut gerade? ----------
+export const ZEITLUPE = 0.16;          // Anteil der normalen Geschwindigkeit
+export function flussText(p) {
+  if (p < 0.19) return ['Vorhöfe ziehen sich zusammen', 'Rechts: Vorhof → Segelklappe → rechte Kammer · Links: Vorhof → Segelklappe → linke Kammer'];
+  if (p < 0.25) return ['Kammern werden erregt', 'Letztes Blut strömt aus den Vorhöfen in die Kammern'];
+  if (p < 0.30) return ['Alle Klappen geschlossen', 'Das Blut steht in den Kammern – der Druck steigt'];
+  if (p < 0.62) return ['Auswurf', 'Rechte Kammer → Taschenklappe → Truncus pulmonalis → Lunge · Linke Kammer → Taschenklappe → Aorta → Körper'];
+  if (p < 0.67) return ['Alle Klappen geschlossen', 'Die Kammern erschlaffen – die Vorhöfe füllen sich weiter'];
+  return ['Füllung', 'Hohlvenen → rechter Vorhof → rechte Kammer · Lungenvenen → linker Vorhof → linke Kammer'];
+}
+
 // ---------- EKG ----------
 const g = (x, m, s) => Math.exp(-((x - m) ** 2) / (2 * s * s));
 export const ekgWert = p => 0.15 * g(p, 0.07, 0.03) - 0.12 * g(p, 0.2, 0.011) + 1.0 * g(p, 0.217, 0.012) - 0.28 * g(p, 0.236, 0.011) + 0.3 * g(p, 0.48, 0.05);

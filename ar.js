@@ -2,14 +2,14 @@
 // Entwickelt und erstellt von Jörn Löwenstein mit Hilfe von künstlicher Intelligenz (Claude)
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { gewebeMaterial, erzeugeBlutfluss, Ekg, Herztoene, ladeModell } from './herz-kern.js';
+import { gewebeMaterial, erzeugeBlutfluss, Ekg, Herztoene, ladeModell, flussText, ZEITLUPE } from './herz-kern.js';
 {
 const $ = id => document.getElementById(id);
 const zeigeInfo = (() => { let t; return s => { $('info-t').textContent = s; $('info-t').classList.add('an'); clearTimeout(t); t = setTimeout(() => $('info-t').classList.remove('an'), 2600); }; })();
 
 let modus = null, renderer, szene, kamera;
 let gltf, herz, wrap, mixer, schlag, auf, dauer = 0.77, blut, ekg, toene, meshes = [];
-let puls = 75, groesse = 100, letztePhase = 0;
+let puls = 75, groesse = 100, letztePhase = 0, zeitFaktor = 1;
 const ebene = new THREE.Plane(new THREE.Vector3(0, 0, -1), 1000), lokalEbene = new THREE.Plane(new THREE.Vector3(0, 0, -1), 1000);
 // Marker
 let mindar, anker, halter, festhalten = false, aufrecht = false, drehung = 0;
@@ -41,11 +41,13 @@ function lichter(sz, r) {
   sz.add(new THREE.HemisphereLight(0xfff4ee, 0x402020, 1.0));
   const sonne = new THREE.DirectionalLight(0xffffff, 1.5); sonne.position.set(0.5, 1, 1); sz.add(sonne);
 }
-function aktualisiere(dt) {
+function aktualisiere(echt) {
+  const dt = echt * zeitFaktor;          // Zeitlupe verlangsamt Herz, Blut und EKG gemeinsam
   mixer.update(dt);
   const phase = (schlag.time / dauer) % 1;
   if (blut.gruppe.visible) blut.schritt(dt, phase, puls);
   if (!schlag.paused) { ekg.zeichne(phase, dt); toene.pruefe(letztePhase, phase); letztePhase = phase; }
+  if (zeitFaktor < 1) { const [t, w] = flussText(phase); if ($('fluss-t').textContent !== t) { $('fluss-t').textContent = t; $('fluss-w').textContent = w; } }
   herz.updateMatrixWorld(true); ebene.copy(lokalEbene).applyMatrix4(herz.matrixWorld);   // Schnitt wandert mit dem Herzen
 }
 function zeigeAR(m) {
@@ -152,6 +154,10 @@ schalte('b-ekg', an => { $('ekg').style.display = an ? 'block' : 'none'; });
 schalte('b-fest', an => { festhalten = an; zeigeInfo(an ? 'Herz bleibt stehen, auch ohne Blatt im Bild' : 'Herz folgt wieder dem Blatt'); if (!an && halter?.visible) { anker.group.add(wrap); halter.visible = false; } });
 $('b-ende').addEventListener('click', () => { if (modus === 'raum' && sitzung) sitzung.end(); else location.reload(); });
 $('r-puls').addEventListener('input', e => setzePuls(+e.target.value));
+schalte('b-zeitlupe', an => {
+  zeitFaktor = an ? ZEITLUPE : 1; $('fluss').hidden = !an;
+  if (an) { for (const id of ['b-blut', 'b-glas']) if ($(id).getAttribute('aria-pressed') !== 'true') $(id).click(); zeigeInfo('Zeitlupe: etwa 6-mal langsamer'); }
+});
 $('r-groesse').addEventListener('input', e => setzeGroesse(+e.target.value));
 $('r-drehen').addEventListener('input', e => { const v = +e.target.value; drehung = v * Math.PI / 180; $('o-drehen').textContent = v + '°'; setzeGroesse(groesse); });
 schalte('b-aufrecht', an => { aufrecht = an; setzeGroesse(groesse); zeigeInfo(an ? 'Herz steht auf dem Blatt' : 'Herz liegt auf dem Blatt, Vorderseite nach oben'); });

@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { erzeugeBlutfluss } from './herz-kern.js';
+import { erzeugeBlutfluss, flussText, ZEITLUPE } from './herz-kern.js';
 {
 const $ = id => document.getElementById(id);
 const huelle = $('szene');
@@ -249,17 +249,24 @@ function groesse() {
 }
 const beobachter = new ResizeObserver(groesse); beobachter.observe(huelle); groesse();
 const uhr = new THREE.Clock();
+// Zeitlupe: Blutfluss und Durchsichtig werden dazu eingeschaltet, damit man den Weg des Blutes sieht
+let zeitFaktor = 1;
+schalte('b-zeitlupe', an => {
+  zeitFaktor = an ? ZEITLUPE : 1; $('fluss').hidden = !an;
+  if (an) { for (const id of ['b-blut', 'b-glas']) if ($(id).getAttribute('aria-pressed') !== 'true') $(id).click(); zeigeInfo('Zeitlupe: etwa 6-mal langsamer'); }
+});
 renderer.setAnimationLoop(() => {
-  const dt = Math.min(uhr.getDelta(), 0.05);
+  const echt = Math.min(uhr.getDelta(), 0.05), dt = echt * zeitFaktor;   // Zeitlupe verlangsamt Herz, Blut und EKG gemeinsam
   if (mixer) mixer.update(dt);
   if (flug) {
-    flug.t = Math.min(1, flug.t + dt / 1.4); const k = flug.t * flug.t * (3 - 2 * flug.t);
+    flug.t = Math.min(1, flug.t + echt / 1.4); const k = flug.t * flug.t * (3 - 2 * flug.t);
     kamera.position.lerpVectors(flug.p0, flug.p1, k); steuerung.target.lerpVectors(flug.z0, flug.z1, k);
     if (flug.t === 1) flug = null;
   }
   const phase = schlagAktion ? (schlagAktion.time / schlagDauer) % 1 : 0;
   if (blut.visible) blutSchritt(dt, phase);
   if (schlagAktion && !schlagAktion.paused) { if (ekgAn) ekgZeichnen(phase, dt); toeneAusloesen(letztePhase, phase); letztePhase = phase; }
+  if (zeitFaktor < 1) { const [t, w] = flussText(phase); if ($('fluss-t').textContent !== t) { $('fluss-t').textContent = t; $('fluss-w').textContent = w; } }
   steuerung.update(); renderer.render(szene, kamera);
 });
 }
